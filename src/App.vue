@@ -1,13 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
 import Base from './components/base/index.vue'
 import List from './components/list/index.vue'
-import {
-  resumeSchema,
-  type TEduExperience,
-  type TEduExperienceList,
-  type TPersonalExperience,
-} from './schemas'
+import { resumeSchema, type TEduExperienceList, type TPersonalExperience } from './schemas'
 
 const isChanging = ref(false)
 
@@ -73,8 +68,6 @@ const getDefaultPersonalExperienceList = () => [
   },
 ]
 
-const newEduItem = ref(['', '', ''] as TEduExperience)
-
 const eduExperienceList = ref<TEduExperienceList>({
   header: '教育经历',
   details: [
@@ -92,6 +85,13 @@ const handleContextMenu = () => {
   isChanging.value = !isChanging.value
 }
 
+const personalExperienceListRef = useTemplateRef('personalExperienceListRef')
+const moveUpEdu = (index: number) => {
+  if (index === 0) return
+  const temp = eduExperienceList.value.details[index - 1]
+  eduExperienceList.value.details[index - 1] = eduExperienceList.value.details[index]
+  eduExperienceList.value.details[index] = temp
+}
 const clearLocalStorage = () => {
   localStorage.removeItem('resume')
   name.value = '示例用户'
@@ -108,7 +108,7 @@ const clearLocalStorage = () => {
     ],
   }
   personalExperienceList.value = getDefaultPersonalExperienceList()
-  adjustAllListHeights()
+  personalExperienceListRef.value?.adjustAllHeights()
 }
 
 const getLocalStorageResume = () => {
@@ -143,19 +143,6 @@ const setLocalStorageResume = () => {
       personalExperienceList: personalExperienceList.value,
     }),
   )
-}
-
-const listRefs = ref<InstanceType<typeof List>[]>([])
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const setListRef = (el: any, index: number) => {
-  if (el) {
-    listRefs.value[index] = el
-  }
-}
-
-const adjustAllListHeights = () => {
-  listRefs.value.forEach((ref) => ref.adjustAllHeights())
 }
 
 onMounted(getLocalStorageResume)
@@ -253,51 +240,42 @@ onUnmounted(setLocalStorageResume)
 
       <template v-if="isChanging">
         <ul>
-          <li class="grid grid-cols-4">
-            <input v-model="newEduItem[0]" placeholder="From to" />
-            <input v-model="newEduItem[1]" placeholder="University" />
-            <input v-model="newEduItem[2]" placeholder="Major" />
-            <div class="flex justify-center">
-              <button
-                class="w-20"
-                @click="(eduExperienceList.details.push(newEduItem), (newEduItem = ['', '', '']))"
-              >
-                add
-              </button>
-            </div>
-          </li>
           <li
+            class="flex gap-5"
             v-for="([fromTo, university, major], idx) of eduExperienceList.details"
-            class="grid grid-cols-4"
             :key="idx"
           >
-            <input
-              :value="fromTo"
-              placeholder="From to"
-              @change="
-                (e) => (eduExperienceList.details[idx][0] = (e.target as HTMLInputElement).value)
-              "
-            />
+            <div class="flex-1 grid grid-cols-3">
+              <input
+                :value="fromTo"
+                placeholder="From to"
+                @change="
+                  (e) => (eduExperienceList.details[idx][0] = (e.target as HTMLInputElement).value)
+                "
+              />
 
-            <input
-              :value="university"
-              placeholder="University"
-              @change="
-                (e) => (eduExperienceList.details[idx][1] = (e.target as HTMLInputElement).value)
-              "
-            />
+              <input
+                :value="university"
+                placeholder="University"
+                @change="
+                  (e) => (eduExperienceList.details[idx][1] = (e.target as HTMLInputElement).value)
+                "
+              />
 
-            <input
-              :value="major"
-              placeholder="Major"
-              @change="
-                (e) => (eduExperienceList.details[idx][2] = (e.target as HTMLInputElement).value)
-              "
-            />
-
-            <div class="flex justify-center">
-              <button @click="eduExperienceList.details.splice(idx, 1)" class="w-20">remove</button>
+              <input
+                :value="major"
+                placeholder="Major"
+                @change="
+                  (e) => (eduExperienceList.details[idx][2] = (e.target as HTMLInputElement).value)
+                "
+              />
             </div>
+
+            <button @click="eduExperienceList.details.splice(idx, 0, ['', '', ''])" class="w-20">
+              add
+            </button>
+            <button @click="moveUpEdu(idx)" class="w-20">moveUp</button>
+            <button class="w-20" @click="eduExperienceList.details.splice(idx, 1)">remove</button>
           </li>
         </ul>
       </template>
@@ -318,16 +296,12 @@ onUnmounted(setLocalStorageResume)
     <!-- endregion -->
 
     <!-- #region Personal Experience -->
-    <template
-      v-for="(personalExperience, index) in personalExperienceList"
-      :key="personalExperience.header"
-    >
-      <List
-        :isChanging="isChanging"
-        :ref="(el) => setListRef(el, index)"
-        v-model="personalExperienceList[index]"
-      />
-    </template>
+
+    <List
+      :isChanging="isChanging"
+      v-model="personalExperienceList"
+      ref="personalExperienceListRef"
+    />
     <!-- endregion -->
   </div>
 </template>
