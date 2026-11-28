@@ -6,76 +6,52 @@ import { resumeSchema, type TEduExperienceList, type TPersonalExperience } from 
 
 const isChanging = ref(false)
 
-const name = ref('示例用户')
+const demoProfile = {
+  name: '示例用户',
+  tel: '+1 202-555-0142',
+  email: 'demo@example.com',
+  github: '',
+  myInfo: '虚构示例，前端工程师',
+}
 
-const tel = ref('+1 202-555-0142')
+const name = ref(demoProfile.name)
+const tel = ref(demoProfile.tel)
 const telHref = computed(() => `tel:${tel.value}`)
-
-const email = ref('demo@example.com')
+const email = ref(demoProfile.email)
 const emailHref = computed(() => `mailto:${email.value}`)
-
-const github = ref('zherunliu')
+const github = ref(demoProfile.github)
 const githubHref = computed(() => `https://github.com/${github.value}`)
+const myInfo = ref(demoProfile.myInfo)
 
-const myInfo = ref('虚构示例，前端工程师')
-
-const getDefaultPersonalExperienceList = () => [
+const getDefaultPersonalExperienceList = (): TPersonalExperience[] => [
   {
     header: '开发能力',
-    details: [
-      '了解大模型的多模态, 提示词增强, 会话记忆, 结构化输出, 检索增强生成 (RAG), 文档切割/向量化, 相似度搜索, topK 最相关文档切片, mcp 模型上下文协议, mcp 工具调用与开发, 大模型护轨 (guardrail), SSE 流式响应',
-      '熟悉 CSS, 熟悉 CSS 预处理器, 模块化, 原子化',
-      '熟悉 python、js/ts, 持续学习 AI、前端技术',
-      '熟悉 Vue3, Pinia, vue-router, 了解 Vue3 响应式原理',
-      '熟悉数据结构, 计算机网络, 设计模式',
-      '熟悉 Git, CI/CD, 有良好的代码风格',
-      '熟悉 Vite, 了解 Webpack',
-      '了解 Web 性能指标, 性能优化',
-      '了解 Node.js, 了解 Express.js, Nest.js',
-      '了解 MySQL, Redis 等后端技术栈',
-      '了解 JSX/TSX, 了解 React, React Fiber 架构',
-    ],
+    details: ['使用 Vue、TypeScript 和 CSS 构建响应式界面。'],
   },
   {
     header: '职业经历',
-    details: [
-      '示例经历',
-      '示例经历',
-      '示例经历',
-    ],
+    details: ['示例工作室 · 前端实习生：维护组件文档和交互示例。'],
   },
   {
     header: '项目经历',
-    details: [
-      '示例经历',
-    ],
+    details: ['书签整理器：实现标签筛选、收藏和本地保存。'],
   },
   {
     header: '获奖经历',
-    details: [
-      '示例大学一等奖学金',
-      '示例大学优秀研究生',
-      '示例大学小米奖学金',
-      '连续 3 年示例学院三等奖学金',
-    ],
+    details: ['示例校园设计活动 · 优秀作品。'],
   },
   {
     header: '科研经历',
-    details: [
-      '示例经历',
-      '示例经历',
-    ],
+    details: ['示例课题：比较不同页面布局对信息查找效率的影响。'],
   },
 ]
 
-const eduExperienceList = ref<TEduExperienceList>({
+const getDefaultEduExperienceList = (): TEduExperienceList => ({
   header: '教育经历',
-  details: [
-    ['高中: 2016-2019', '示例高中', '理科'],
-    ['本科: 2019-2023', '示例学院', '数据科学与大数据技术'],
-    ['硕士: 2023-2026', '示例大学', '人工智能'],
-  ],
+  details: [['本科: 2020-2024', '示例大学', '软件工程']],
 })
+
+const eduExperienceList = ref<TEduExperienceList>(getDefaultEduExperienceList())
 
 const personalExperienceList = ref<TPersonalExperience[]>(getDefaultPersonalExperienceList())
 const handleContextMenu = () => {
@@ -94,19 +70,12 @@ const moveUpEdu = (index: number) => {
 }
 const clearLocalStorage = () => {
   localStorage.removeItem('resume')
-  name.value = '示例用户'
-  tel.value = '+1 202-555-0142'
-  email.value = 'demo@example.com'
-  github.value = 'zherunliu'
-  myInfo.value = '虚构示例，前端工程师'
-  eduExperienceList.value = {
-    header: '教育经历',
-    details: [
-      ['高中: 2016-2019', '示例高中', '理科'],
-      ['本科: 2019-2023', '示例学院', '数据科学与大数据技术'],
-      ['硕士: 2023-2026', '示例大学', '人工智能'],
-    ],
-  }
+  name.value = demoProfile.name
+  tel.value = demoProfile.tel
+  email.value = demoProfile.email
+  github.value = demoProfile.github
+  myInfo.value = demoProfile.myInfo
+  eduExperienceList.value = getDefaultEduExperienceList()
   personalExperienceList.value = getDefaultPersonalExperienceList()
   personalExperienceListRef.value?.adjustAllHeights()
 }
@@ -206,7 +175,7 @@ onUnmounted(setLocalStorageResume)
             {{ email }}
           </a>
         </label>
-        <label>
+        <label v-if="github">
           Github
           <a
             :href="githubHref"
